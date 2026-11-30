@@ -1,20 +1,16 @@
-package  com.wan.android.ui.search.list
+package com.wan.android.ui.search.list
 
-import android.os.Bundle
-import androidx.activity.viewModels
-import androidx.recyclerview.widget.LinearLayoutManager
 import android.content.Intent
-import com.chad.library.adapter.base.listener.OnItemClickListener
-import  com.wan.android.R
-import com.wan.android.adapter.ArticleAdapter
-import  com.wan.android.constant.Const
-import  com.wan.android.databinding.ActivitySystemBinding
-import  com.wan.android.ui.ArticleViewModel
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import com.wan.android.ui.ArticleViewModel
 import com.wan.android.ui.browser.BrowserNormalActivity
-import  com.wan.core.ext.collectOnLifecycle
-import  com.wan.core.ext.showToast
-import  com.wan.core.mvvm.BaseVMActivity
-import  com.wan.core.widget.LoadMoreView
+import com.wan.core.utils.AutoDensityUtils
+import com.wan.android.constant.Const as AppConst
+import com.wan.common.constant.Const
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -22,67 +18,30 @@ import dagger.hilt.android.AndroidEntryPoint
  * Create at 2020/4/8.
  */
 @AndroidEntryPoint
-class SearchListActivity : BaseVMActivity<ArticleViewModel, ActivitySystemBinding>() {
+class SearchListActivity : ComponentActivity() {
 
     private val articleViewModel by viewModels<ArticleViewModel>()
-    private val articleAdapter by lazy { ArticleAdapter() }
 
-    private val key: String by lazy { intent.getStringExtra(Const.SEARCH_KEY).orEmpty() }
+    private val searchKey: String by lazy { intent.getStringExtra(AppConst.SEARCH_KEY).orEmpty() }
 
-    override fun subscribeUi() {
-        articleViewModel.uiState.collectOnLifecycle(this) {
-            binding.swipeRefresh.isRefreshing = it.showLoading
-            it.showSuccess?.let { articleEntity ->
-                articleEntity.datas?.let { list ->
-                    if (it.isRefresh) articleAdapter.setList(list)
-                    else articleAdapter.addData(list)
-                }
-                articleAdapter.loadMoreModule.loadMoreComplete()
+    override fun onCreate(savedInstanceState: Bundle?) {
+        AutoDensityUtils.setCustomDensity(this, application)
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            SearchListScreenTheme {
+                SearchListScreen(
+                    articleViewModel = articleViewModel,
+                    searchKey = searchKey,
+                    onOpenArticle = { article ->
+                        startActivity(Intent(this, BrowserNormalActivity::class.java).apply {
+                            putExtra(Const.WEB_TITLE, article.title)
+                            putExtra(Const.WEB_URL, article.link)
+                        })
+                    },
+                    onNavigateUp = onBackPressedDispatcher::onBackPressed
+                )
             }
-            it.showError?.let { errorMsg ->
-                showToast(errorMsg)
-                articleAdapter.loadMoreModule.loadMoreFail()
-            }
-            if (it.showEnd) articleAdapter.loadMoreModule.loadMoreEnd()
-            articleAdapter.loadMoreModule.isEnableLoadMore = it.isEnableLoadMore
         }
     }
-
-    override fun getLayoutId(): Int = R.layout.activity_system
-
-    override fun initData(savedInstanceState: Bundle?) {
-    }
-
-    override fun initView() {
-        title = key
-        initRecyclerView()
-        binding.swipeRefresh.setOnRefreshListener { loadData() }
-    }
-
-    private fun initRecyclerView() {
-        binding.rvSystem.layoutManager = LinearLayoutManager(this)
-        binding.rvSystem.adapter = articleAdapter
-        articleAdapter.loadMoreModule.setOnLoadMoreListener { loadMore() }
-        articleAdapter.loadMoreModule.loadMoreView = LoadMoreView()
-        articleAdapter.loadMoreModule.isAutoLoadMore = true
-        articleAdapter.loadMoreModule.isEnableLoadMoreIfNotFullPage = false
-        articleAdapter.setOnItemClickListener(mOnItemClickListener)
-    }
-
-    override fun loadData() {
-        articleViewModel.queryBySearchKey(true, key)
-    }
-
-    private fun loadMore() {
-        articleViewModel.queryBySearchKey(false, key)
-    }
-
-    private val mOnItemClickListener = OnItemClickListener { _, _, position ->
-        val datasBean = articleAdapter.data[position]
-        startActivity(Intent(this, BrowserNormalActivity::class.java).apply {
-            putExtra(com.wan.common.constant.Const.WEB_TITLE, datasBean.title)
-            putExtra(com.wan.common.constant.Const.WEB_URL, datasBean.link)
-        })
-    }
-
 }
