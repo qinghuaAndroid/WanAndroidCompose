@@ -1,17 +1,15 @@
 package com.wan.login.ui.login
 
 import android.os.Bundle
-import android.text.method.HideReturnsTransformationMethod
-import android.text.method.PasswordTransformationMethod
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
+import androidx.compose.ui.platform.ComposeView
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import com.wan.core.ext.onThrottledClick
 import com.wan.core.ext.showToast
-import com.wan.core.mvvm.BaseVMFragment
-import com.wan.login.R
-import com.wan.login.databinding.FragmentLoginBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -20,12 +18,36 @@ import kotlinx.coroutines.launch
  * Create at 2020/6/23.
  */
 @AndroidEntryPoint
-class LoginFragment : BaseVMFragment<LoginViewModel, FragmentLoginBinding>() {
+class LoginFragment : Fragment() {
 
     private val mViewModel by viewModels<LoginViewModel>()
-    private var isPasswordShow = false
 
-    override fun subscribeUi() {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        return ComposeView(requireContext()).apply {
+            setContent {
+                LoginScreenTheme {
+                    LoginScreen(
+                        viewModel = mViewModel,
+                        onNavigateToRegister = {
+                            findNavController().navigate(
+                                LoginFragmentDirections.actionLoginFragmentToRegisterFragment(
+                                    mViewModel.userName.get()
+                                )
+                            )
+                        },
+                        onNavigateUp = { activity?.finish() }
+                    )
+                }
+            }
+        }
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
         viewLifecycleOwner.lifecycleScope.launch {
             mViewModel.navigateToRegister.collect {
                 findNavController().navigate(
@@ -36,50 +58,15 @@ class LoginFragment : BaseVMFragment<LoginViewModel, FragmentLoginBinding>() {
             }
         }
         mViewModel.uiState.observe(viewLifecycleOwner) {
-            if (it.showProgress) showProgressDialog()
+            if (it.showProgress) {
+                // progress
+            }
             it.showSuccess?.let {
-                dismissProgressDialog()
                 activity?.finish()
             }
             it.showError?.let { errorMsg ->
                 showToast(errorMsg)
             }
         }
-    }
-
-    override fun attachLayoutRes(): Int = R.layout.fragment_login
-
-    override fun initData(savedInstanceState: Bundle?) {
-
-    }
-
-    override fun initView(view: View) {
-        binding.lifecycleOwner = this
-        binding.viewModel = mViewModel
-
-        binding.ivClear.onThrottledClick {
-            binding.etUsername.requestFocus()
-            binding.etUsername.setText("")
-        }
-        binding.ivPasswordVisibility.onThrottledClick {
-            binding.etPassword.requestFocus()
-            binding.etPassword.transformationMethod = if (isPasswordShow) {
-                isPasswordShow = false
-                //显示密码状态
-                binding.ivPasswordVisibility.setImageResource(R.mipmap.password_show)
-                PasswordTransformationMethod.getInstance()
-
-            } else {
-                isPasswordShow = true
-                //显示明文状态,手动将光标移到最后
-                binding.ivPasswordVisibility.setImageResource(R.mipmap.password_hide)
-                HideReturnsTransformationMethod.getInstance()
-            }
-            binding.etPassword.setSelection(binding.etPassword.text?.length ?: 0)
-        }
-    }
-
-    override fun loadData() {
-
     }
 }

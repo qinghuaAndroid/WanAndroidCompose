@@ -67,7 +67,6 @@ internal fun SearchListScreenTheme(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SearchListScreen(
     articleViewModel: ArticleViewModel,

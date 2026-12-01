@@ -65,7 +65,6 @@ internal fun MyArticleScreenTheme(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MyArticleScreen(
     myArticleViewModel: MyArticleViewModel,

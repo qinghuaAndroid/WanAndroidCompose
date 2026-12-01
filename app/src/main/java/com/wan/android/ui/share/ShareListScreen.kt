@@ -66,7 +66,6 @@ internal fun ShareListScreenTheme(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ShareListScreen(
     articleViewModel: ArticleViewModel,
