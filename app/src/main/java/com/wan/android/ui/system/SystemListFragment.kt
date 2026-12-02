@@ -1,68 +1,79 @@
-package  com.wan.android.ui.system
+package com.wan.android.ui.system
 
+import android.content.Intent
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.recyclerview.widget.LinearLayoutManager
-import com.kingja.loadsir.core.LoadService
-import com.kingja.loadsir.core.LoadSir
-import  com.wan.android.R
-import  com.wan.android.adapter.SystemListAdapter
-import  com.wan.android.databinding.FragmentSystemListBinding
-import  com.wan.core.ext.collectOnLifecycle
-import  com.wan.core.ext.showToast
-import  com.wan.core.mvvm.BaseVMFragment
-import  com.wan.common.callback.EmptyCallback
-import  com.wan.common.callback.ErrorCallback
-import  com.wan.common.callback.LoadingCallback
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.wan.android.R
+import com.wan.android.bean.SystemListEntity
+import com.wan.android.constant.Const
+import com.wan.android.ui.system.act.SystemActivity
+import com.wan.core.ext.showToast
 import dagger.hilt.android.AndroidEntryPoint
 
-
 /**
+ * 体系页（Compose 实现）。
+ *
  * @author cy
  * Create at 2020/4/8.
  */
 @AndroidEntryPoint
-class SystemListFragment : BaseVMFragment<SystemListViewModel, FragmentSystemListBinding>() {
+class SystemListFragment : Fragment() {
 
-    private val mViewModel by viewModels<SystemListViewModel>()
+    private val systemListViewModel by viewModels<SystemListViewModel>()
 
-    private val systemListAdapter by lazy { SystemListAdapter() }
-
-    private lateinit var loadService: LoadService<Any>
-
-    override fun attachLayoutRes(): Int = R.layout.fragment_system_list
-
-    override fun initData(savedInstanceState: Bundle?) {
-
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View = ComposeView(requireContext()).apply {
+        // 固定 ID，让 LazyColumn 的滚动位置可以随 View 一起恢复。
+        id = R.id.system_list_compose_view
+        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        setContent { SystemListContent() }
     }
 
-    override fun initView(view: View) {
-        //第二步：注册布局View
-        loadService = LoadSir.getDefault().register(binding.rvSystem) { loadData() }
-        binding.rvSystem.layoutManager = LinearLayoutManager(context)
-        binding.rvSystem.adapter = systemListAdapter
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        // uiState 是 StateFlow，旋转屏幕后数据仍在，只在首次创建时请求。
+        if (savedInstanceState == null) {
+            systemListViewModel.getSystemList()
+        }
     }
 
-    override fun loadData() {
-        mViewModel.getSystemList()
-    }
-
-    override fun subscribeUi() {
-        loadService.showCallback(LoadingCallback::class.java)
-        mViewModel.uiState.collectOnLifecycle(viewLifecycleOwner) { baseUiState ->
-            baseUiState.showSuccess?.let {
-                if (it.isEmpty()) {
-                    loadService.showCallback(EmptyCallback::class.java)
-                } else {
-                    loadService.showSuccess()
-                    systemListAdapter.setList(it)
-                }
-            }
-            baseUiState.showError?.let {
-                loadService.showCallback(ErrorCallback::class.java)
-                showToast(it)
+    @Composable
+    private fun SystemListContent() {
+        val state by systemListViewModel.uiState.collectAsStateWithLifecycle()
+        LaunchedEffect(state.errorMessage) {
+            state.errorMessage?.let { message ->
+                showToast(message)
+                systemListViewModel.onErrorConsumed()
             }
         }
+        SystemListScreenTheme {
+            SystemListScreen(
+                state = state,
+                onOpenCategory = { child -> openCategory(child) },
+                onRetry = systemListViewModel::getSystemList
+            )
+        }
+    }
+
+    private fun openCategory(child: SystemListEntity.ChildrenBean) {
+        startActivity(
+            Intent(requireContext(), SystemActivity::class.java).apply {
+                putExtra(Const.SYSTEM_ID, child.id)
+                putExtra(Const.SYSTEM_TITLE, child.name)
+            }
+        )
     }
 }

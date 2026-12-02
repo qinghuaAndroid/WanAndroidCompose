@@ -1,13 +1,14 @@
-package  com.wan.android.ui.system
+package com.wan.android.ui.system
 
 import androidx.lifecycle.viewModelScope
-import  com.wan.android.bean.SystemListEntity
-import  com.wan.core.mvvm.BaseViewModel
-import  com.wan.core.mvvm.Result
-import  com.wan.common.base.BaseUiState
+import com.wan.android.bean.SystemListEntity
+import com.wan.core.mvvm.BaseViewModel
+import com.wan.core.mvvm.Result
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -19,24 +20,39 @@ import javax.inject.Inject
 class SystemListViewModel @Inject constructor(private val mRepository: SystemListRepository) :
     BaseViewModel() {
 
-    private val _uiState = MutableSharedFlow<BaseUiState<MutableList<SystemListEntity>>>()
-    val uiState: SharedFlow<BaseUiState<MutableList<SystemListEntity>>>
-        get() = _uiState
+    private val _uiState = MutableStateFlow(SystemListUiState())
+    val uiState: StateFlow<SystemListUiState> = _uiState.asStateFlow()
 
     fun getSystemList() {
+        // 避免旋转屏幕或重复触发时发起多次请求。
+        if (_uiState.value.isLoading) return
         viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             val result = mRepository.getSystemList()
-            if (result is Result.Success) emitSystemListUiState(showSuccess = result.data)
-            else if (result is Result.Error) emitSystemListUiState(showError = result.exception.message)
+            _uiState.update { state ->
+                when (result) {
+                    is Result.Success -> state.copy(
+                        isLoading = false,
+                        items = result.data.toList()
+                    )
+
+                    is Result.Error -> state.copy(
+                        isLoading = false,
+                        errorMessage = result.exception.message
+                    )
+                }
+            }
         }
     }
 
-    private suspend fun emitSystemListUiState(
-        showLoading: Boolean = false,
-        showError: String? = null,
-        showSuccess: MutableList<SystemListEntity>? = null
-    ) {
-        val baseUiState = BaseUiState(showLoading, showError, showSuccess)
-        _uiState.emit(baseUiState)
+    /** 错误提示只消费一次，避免重组时重复弹出 Toast。 */
+    fun onErrorConsumed() {
+        _uiState.update { it.copy(errorMessage = null) }
     }
 }
+
+data class SystemListUiState(
+    val isLoading: Boolean = false,
+    val items: List<SystemListEntity> = emptyList(),
+    val errorMessage: String? = null
+)

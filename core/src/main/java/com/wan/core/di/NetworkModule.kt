@@ -8,6 +8,7 @@ import com.franmontiel.persistentcookiejar.persistence.SharedPrefsCookiePersisto
 import com.wan.core.BuildConfig
 import com.wan.core.network.interceptor.HeaderInterceptor
 import com.wan.core.network.interceptor.QueryParameterInterceptor
+import com.wan.core.network.interceptor.WeakNetworkInterceptor
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -45,6 +46,7 @@ class NetworkModule {
             .addNetworkInterceptor(loggingInterceptor)
             .addInterceptor(HeaderInterceptor())
             .addInterceptor(QueryParameterInterceptor())
+            .addInterceptor(WeakNetworkInterceptor())
             .cookieJar(cookieJar)
             .cache(cache)
             .connectTimeout(10, TimeUnit.SECONDS)

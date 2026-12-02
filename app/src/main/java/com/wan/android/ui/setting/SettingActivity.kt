@@ -1,46 +1,50 @@
-package  com.wan.android.ui.setting
+package com.wan.android.ui.setting
 
 import android.annotation.SuppressLint
 import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.afollestad.materialdialogs.MaterialDialog
 import com.afollestad.materialdialogs.color.ColorPalette
 import com.afollestad.materialdialogs.color.colorChooser
 import com.afollestad.materialdialogs.lifecycle.lifecycleOwner
 import com.wan.android.R
 import com.wan.android.app.GlobalViewModel
-import com.wan.android.databinding.ActivitySettingBinding
 import com.wan.core.ext.appViewModels
-import com.wan.core.ext.collectOnLifecycle
-import com.wan.core.mvvm.BaseVMActivity
 import com.wan.core.utils.SettingUtil
-import com.wan.core.utils.StringUtils
-import com.wan.core.utils.versionName
+import com.wan.core.utils.AutoDensityUtils
 import dagger.hilt.android.AndroidEntryPoint
-import splitties.views.onClick
-
 
 /**
  * @author cy
  * Create at 2020/4/10.
  */
 @AndroidEntryPoint
-class SettingActivity : BaseVMActivity<SettingViewModel, ActivitySettingBinding>() {
+class SettingActivity : ComponentActivity() {
 
     private val settingViewModel by viewModels<SettingViewModel>()
     private val globalViewModel by appViewModels<GlobalViewModel>()
 
-    override fun getLayoutId(): Int = R.layout.activity_setting
-
-    override fun initData(savedInstanceState: Bundle?) {
-
-    }
-
-    override fun initView() {
-        setTitle(R.string.setting)
-        binding.tvClearValue.onClick { settingViewModel.clearCache() }
-        binding.tvVersionValue.text = StringUtils.format("v %s", versionName)
-        binding.tvColor.onClick { setThemeColor() }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        AutoDensityUtils.setCustomDensity(this, application)
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        settingViewModel.getCacheSize()
+        setContent {
+            val cacheValue = settingViewModel.cacheValue.collectAsStateWithLifecycle().value
+            SettingScreenTheme {
+                SettingScreen(
+                    cacheValue = cacheValue,
+                    context = this,
+                    onClearCache = { settingViewModel.clearCache() },
+                    onChooseThemeColor = { setThemeColor() },
+                    onNavigateUp = onBackPressedDispatcher::onBackPressed,
+                )
+            }
+        }
     }
 
     @SuppressLint("CheckResult")
@@ -52,22 +56,11 @@ class SettingActivity : BaseVMActivity<SettingViewModel, ActivitySettingBinding>
                 ColorPalette.PrimarySub
             ) { _, color ->
                 SettingUtil.setColor(color)
-                initColor()
                 globalViewModel.changeThemeColor(color)
             }
             positiveButton(R.string.done)
             negativeButton(android.R.string.cancel)
             lifecycleOwner(this@SettingActivity)
-        }
-    }
-
-    override fun loadData() {
-        settingViewModel.getCacheSize()
-    }
-
-    override fun subscribeUi() {
-        settingViewModel.cacheValue.collectOnLifecycle(this) { cacheValue ->
-            binding.tvClearValue.text = cacheValue
         }
     }
 }

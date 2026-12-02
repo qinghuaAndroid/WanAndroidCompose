@@ -68,7 +68,6 @@ class TabListFragment : Fragment() {
         }
     }
 }
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TabListScreen(
     type: Int?,
