@@ -1,6 +1,7 @@
 package com.wan.android.ui.setting
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -41,6 +42,9 @@ class SettingActivity : ComponentActivity() {
                     context = this,
                     onClearCache = { settingViewModel.clearCache() },
                     onChooseThemeColor = { setThemeColor() },
+                    onNavigateToDevSettings = {
+                        startActivity(Intent(this, DevSettingsActivity::class.java))
+                    },
                     onNavigateUp = onBackPressedDispatcher::onBackPressed,
                 )
             }
@@ -55,7 +59,7 @@ class SettingActivity : ComponentActivity() {
                 ColorPalette.Primary,
                 ColorPalette.PrimarySub
             ) { _, color ->
-                SettingUtil.setColor(color)
+                SettingUtil.color = color
                 globalViewModel.changeThemeColor(color)
             }
             positiveButton(R.string.done)

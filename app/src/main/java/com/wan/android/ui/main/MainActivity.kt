@@ -210,11 +210,11 @@ class MainActivity : BaseVMActivity<MainViewModel, ActivityMainBinding>() {
      * 切换日夜间模式
      */
     private fun switchNightMode() {
-        if (SettingUtil.getIsNightMode()) {
-            SettingUtil.setIsNightMode(false)
+        if (SettingUtil.isNightMode) {
+            SettingUtil.isNightMode = false
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
         } else {
-            SettingUtil.setIsNightMode(true)
+            SettingUtil.isNightMode = true
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         }
         window.setWindowAnimations(R.style.WindowAnimationFadeInOut)

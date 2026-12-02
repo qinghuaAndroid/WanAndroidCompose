@@ -7,63 +7,49 @@ import splitties.init.appCtx
 import splitties.resources.color
 
 /**
- * Created by Cy on 2018/8/7.
+ * 设置与开发者配置工具类
  */
 object SettingUtil {
 
-    private val mmkv by lazy { MMKV.defaultMMKV()!! }
+    private val mmkv: MMKV
+        get() = MMKV.defaultMMKV()
 
-    /**
-     * 获取是否开启无图模式
-     */
-    fun getIsNoPhotoMode(): Boolean {
-        return mmkv.decodeBool("switch_noPhotoMode", false)
-    }
+    // 主题颜色
+    var color: Int
+        get() {
+            val defaultColor = appCtx.color(R.color.Blue)
+            val c = mmkv.decodeInt("color", defaultColor)
+            return if ((c != 0) && (Color.alpha(c) != 255)) {
+                defaultColor
+            } else c
+        }
+        set(value) {
+            mmkv.encode("color", value)
+        }
 
-    /**
-     * 设置是否开启无图模式
-     */
-    fun setIsNoPhotoMode(flag: Boolean) {
-        mmkv.encode("switch_noPhotoMode", flag)
-    }
+    // 夜间模式
+    var isNightMode: Boolean
+        get() = mmkv.decodeBool("switch_nightMode", false)
+        set(value) {
+            mmkv.encode("switch_nightMode", value)
+        }
 
-    /**
-     * 获取主题颜色
-     */
-    fun getColor(): Int {
-        val defaultColor = appCtx.color(R.color.Blue)
-        val color = mmkv.decodeInt("color", defaultColor)
-        return if (color != 0 && Color.alpha(color) != 255) {
-            defaultColor
-        } else color
-    }
+    // 弱网模拟配置
+    var isWeakNetworkEnabled: Boolean
+        get() = mmkv.decodeBool("switch_weak_network", false)
+        set(value) {
+            mmkv.encode("switch_weak_network", value)
+        }
 
-    /**
-     * 设置主题颜色
-     */
-    fun setColor(color: Int) {
-        mmkv.encode("color", color)
-    }
+    var weakNetworkDelay: Long
+        get() = mmkv.decodeLong("weak_network_delay", 2000L)
+        set(value) {
+            mmkv.encode("weak_network_delay", value)
+        }
 
-    /**
-     * 获取是否开启导航栏上色
-     */
-    fun getNavBar(): Boolean {
-        return mmkv.decodeBool("nav_bar", false)
-    }
-
-    /**
-     * 设置夜间模式
-     */
-    fun setIsNightMode(flag: Boolean) {
-        mmkv.encode("switch_nightMode", flag)
-    }
-
-    /**
-     * 获取是否开启夜间模式
-     */
-    @JvmStatic
-    fun getIsNightMode(): Boolean {
-        return mmkv.decodeBool("switch_nightMode", false)
-    }
+    var weakNetworkFailureRate: Float
+        get() = mmkv.decodeFloat("weak_network_failure_rate", 0.0f)
+        set(value) {
+            mmkv.encode("weak_network_failure_rate", value)
+        }
 }

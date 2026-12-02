@@ -18,8 +18,8 @@ fun showLongToast(content: String) {
     ToastUtils.showLongToast(content)
 }
 
-fun getThemeColor() = if (SettingUtil.getIsNightMode()) {
+fun getThemeColor() = if (SettingUtil.isNightMode) {
     appCtx.color(R.color.Grey800)
 } else {
-    SettingUtil.getColor()
+    SettingUtil.color
 }

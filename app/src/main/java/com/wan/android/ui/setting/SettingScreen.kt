@@ -45,7 +45,7 @@ import com.wan.core.R as CoreR
 
 @Composable
 internal fun SettingScreenTheme(
-    darkTheme: Boolean = SettingUtil.getIsNightMode(),
+    darkTheme: Boolean = SettingUtil.isNightMode,
     themeColor: Color = Color(getThemeColor()),
     content: @Composable () -> Unit,
 ) {
@@ -84,6 +84,7 @@ internal fun SettingScreen(
     context: Context,
     onClearCache: () -> Unit,
     onChooseThemeColor: () -> Unit,
+    onNavigateToDevSettings: () -> Unit,
     onNavigateUp: () -> Unit,
 ) {
     Scaffold(
@@ -160,6 +161,23 @@ internal fun SettingScreen(
                         title = stringResource(R.string.choose_theme_color),
                         value = "",
                         onClick = onChooseThemeColor
+                    )
+                }
+            }
+
+            // Card 3: 开发配置 (弱网模拟)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column {
+                    SettingItem(
+                        title = "开发配置 (弱网模拟)",
+                        value = "",
+                        onClick = onNavigateToDevSettings
                     )
                 }
             }

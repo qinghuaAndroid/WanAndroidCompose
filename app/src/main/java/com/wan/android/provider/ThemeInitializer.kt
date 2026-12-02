@@ -1,9 +1,9 @@
-package  com.wan.android.provider
+package com.wan.android.provider
 
 import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.startup.Initializer
-import  com.wan.core.utils.SettingUtil
+import com.wan.core.utils.SettingUtil
 
 /**
  *
@@ -12,7 +12,7 @@ import  com.wan.core.utils.SettingUtil
 class ThemeInitializer : Initializer<Unit> {
     override fun create(context: Context) {
         // 获取当前的主题
-        if (SettingUtil.getIsNightMode()) {
+        if (SettingUtil.isNightMode) {
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         } else {
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
