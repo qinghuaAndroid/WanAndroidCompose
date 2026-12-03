@@ -1,266 +1,254 @@
 package com.wan.login.ui.register
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.wan.core.ext.getThemeColor
-import com.wan.login.R
-import com.wan.common.R as CommonR
-import com.wan.core.R as CoreR
+import com.wan.login.ui.login.AppLogo
+import com.wan.login.ui.login.AuthInputField
 
 @Composable
 internal fun RegisterScreenTheme(
-    themeColor: Color = Color(getThemeColor()),
+    themeColor: Color = Color(0xFF1B63E3),
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
         colorScheme = lightColorScheme(
             primary = themeColor,
             onPrimary = Color.White,
-            background = colorResource(CommonR.color.viewBackground),
-            surface = colorResource(CommonR.color.viewBackground),
-            onSurface = colorResource(CommonR.color.text_1),
-            onSurfaceVariant = colorResource(CommonR.color.text_3),
-            outlineVariant = colorResource(CommonR.color.division_line),
+            background = Color(0xFFF4F7FC),
+            surface = Color.White,
+            onSurface = Color(0xFF1E293B),
+            onSurfaceVariant = Color(0xFF94A3B8),
+            outlineVariant = Color(0xFFE2E8F0),
         ),
         content = content,
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RegisterScreen(
     viewModel: RegisterViewModel,
     initialAccount: String,
     onNavigateUp: () -> Unit,
 ) {
-    var username by remember { mutableStateOf(initialAccount.ifEmpty { viewModel.userName.get().orEmpty() }) }
+    var username by remember { mutableStateOf(initialAccount) }
     var password by remember { mutableStateOf(viewModel.passWord.get().orEmpty()) }
     var rePassword by remember { mutableStateOf(viewModel.rePassWord.get().orEmpty()) }
     var isPasswordShow by remember { mutableStateOf(false) }
     var isRePasswordShow by remember { mutableStateOf(false) }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.register),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Medium
+    val uiState by viewModel.uiState.observeAsState()
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFFF5F8FF),
+                        Color(0xFFFFFFFF),
+                        Color(0xFFF0F5FF)
                     )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateUp) {
-                        Icon(
-                            painter = painterResource(CoreR.mipmap.ic_back_white),
-                            contentDescription = "返回",
-                            tint = Color.Unspecified
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
-        }
-    ) { contentPadding ->
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(contentPadding)
-                .padding(horizontal = 30.dp)
+                .statusBarsPadding()
+                .padding(horizontal = 30.dp),
+            horizontalAlignment = Alignment.Start
         ) {
-            Spacer(modifier = Modifier.height(60.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            // Username Field
-            Box(modifier = Modifier.fillMaxWidth()) {
-                androidx.compose.material3.TextField(
-                    value = username,
-                    onValueChange = {
-                        username = it
-                        viewModel.userName.set(it)
-                        viewModel.verifyInput(it)
-                    },
-                    placeholder = { Text("请输入账号", color = colorResource(CommonR.color.text_3)) },
-                    singleLine = true,
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent,
-                        disabledContainerColor = Color.Transparent,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        focusedTextColor = colorResource(CommonR.color.text_1),
-                        unfocusedTextColor = colorResource(CommonR.color.text_1),
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
+            // Back button
+            IconButton(
+                onClick = onNavigateUp,
+                modifier = Modifier.size(40.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "返回",
+                    tint = Color(0xFF1E293B)
                 )
-                if (username.isNotEmpty()) {
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            AppLogo()
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Text(
+                text = "注册账号",
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF0F172A)
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "创建账号，开启全新体验",
+                fontSize = 14.sp,
+                color = Color(0xFF94A3B8)
+            )
+
+            Spacer(modifier = Modifier.height(36.dp))
+
+            // Username / Email Field
+            AuthInputField(
+                value = username,
+                onValueChange = {
+                    username = it
+                    viewModel.userName.set(it)
+                    viewModel.verifyInput(it)
+                },
+                placeholder = "请输入邮箱地址",
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Email,
+                        contentDescription = null,
+                        tint = Color(0xFF94A3B8),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Password Field
+            AuthInputField(
+                value = password,
+                onValueChange = {
+                    password = it
+                    viewModel.passWord.set(it)
+                    viewModel.verifyInput(it)
+                },
+                placeholder = "请输入密码",
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Lock,
+                        contentDescription = null,
+                        tint = Color(0xFF94A3B8),
+                        modifier = Modifier.size(20.dp)
+                    )
+                },
+                visualTransformation = if (isPasswordShow) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
                     IconButton(
-                        onClick = {
-                            username = ""
-                            viewModel.userName.set("")
-                            viewModel.verifyInput("")
-                        },
-                        modifier = Modifier
-                            .align(Alignment.CenterEnd)
-                            .size(40.dp)
+                        onClick = { isPasswordShow = !isPasswordShow },
+                        modifier = Modifier.size(24.dp)
                     ) {
-                        androidx.compose.foundation.Image(
-                            painter = painterResource(R.mipmap.username_clear),
+                        Icon(
+                            imageVector = if (isPasswordShow) Icons.Default.Visibility else Icons.Default.VisibilityOff,
                             contentDescription = null,
+                            tint = Color(0xFF94A3B8),
                             modifier = Modifier.size(20.dp)
                         )
                     }
                 }
-            }
-            HorizontalDivider(color = colorResource(CommonR.color.division_line))
+            )
 
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Password Field
-            Box(modifier = Modifier.fillMaxWidth()) {
-                androidx.compose.material3.TextField(
-                    value = password,
-                    onValueChange = {
-                        password = it
-                        viewModel.passWord.set(it)
-                        viewModel.verifyInput(it)
-                    },
-                    placeholder = { Text("请输入密码", color = colorResource(CommonR.color.text_3)) },
-                    singleLine = true,
-                    visualTransformation = if (isPasswordShow) VisualTransformation.None else PasswordVisualTransformation(),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent,
-                        disabledContainerColor = Color.Transparent,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        focusedTextColor = colorResource(CommonR.color.text_1),
-                        unfocusedTextColor = colorResource(CommonR.color.text_1),
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                )
-                IconButton(
-                    onClick = { isPasswordShow = !isPasswordShow },
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .size(40.dp)
-                ) {
-                    androidx.compose.foundation.Image(
-                        painter = painterResource(if (isPasswordShow) R.mipmap.password_hide else R.mipmap.password_show),
-                        contentDescription = null,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-            }
-            HorizontalDivider(color = colorResource(CommonR.color.division_line))
-
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             // Re-Password Field
-            Box(modifier = Modifier.fillMaxWidth()) {
-                androidx.compose.material3.TextField(
-                    value = rePassword,
-                    onValueChange = {
-                        rePassword = it
-                        viewModel.rePassWord.set(it)
-                        viewModel.verifyInput(it)
-                    },
-                    placeholder = { Text("请再次输入密码", color = colorResource(CommonR.color.text_3)) },
-                    singleLine = true,
-                    visualTransformation = if (isRePasswordShow) VisualTransformation.None else PasswordVisualTransformation(),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent,
-                        disabledContainerColor = Color.Transparent,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        focusedTextColor = colorResource(CommonR.color.text_1),
-                        unfocusedTextColor = colorResource(CommonR.color.text_1),
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                )
-                IconButton(
-                    onClick = { isRePasswordShow = !isRePasswordShow },
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .size(40.dp)
-                ) {
-                    androidx.compose.foundation.Image(
-                        painter = painterResource(if (isRePasswordShow) R.mipmap.password_hide else R.mipmap.password_show),
+            AuthInputField(
+                value = rePassword,
+                onValueChange = {
+                    rePassword = it
+                    viewModel.rePassWord.set(it)
+                    viewModel.verifyInput(it)
+                },
+                placeholder = "请再次输入密码",
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Lock,
                         contentDescription = null,
-                        modifier = Modifier.size(22.dp)
+                        tint = Color(0xFF94A3B8),
+                        modifier = Modifier.size(20.dp)
                     )
+                },
+                visualTransformation = if (isRePasswordShow) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    IconButton(
+                        onClick = { isRePasswordShow = !isRePasswordShow },
+                        modifier = Modifier.size(24.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isRePasswordShow) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                            contentDescription = null,
+                            tint = Color(0xFF94A3B8),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
-            }
-            HorizontalDivider(color = colorResource(CommonR.color.division_line))
+            )
 
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
             // Register Button
-            val isEnabled = viewModel.uiState.value?.enableRegisterButton ?: false
+            val isEnabled = uiState?.enableRegisterButton ?: false
             Button(
                 onClick = { viewModel.register() },
                 enabled = isEnabled,
-                shape = RoundedCornerShape(3.dp),
+                shape = RoundedCornerShape(28.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    disabledContainerColor = Color(0xFFBFBFBF),
-                    contentColor = Color.White,
-                    disabledContentColor = Color.White
+                    containerColor = Color.Transparent,
+                    disabledContainerColor = Color(0xFFE2E8F0)
                 ),
+                contentPadding = PaddingValues(0.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(45.dp)
-                    .padding(horizontal = 20.dp)
+                    .height(52.dp)
+                    .shadow(
+                        elevation = if (isEnabled) 8.dp else 0.dp,
+                        shape = RoundedCornerShape(28.dp),
+                        spotColor = Color(0xFF3B82F6).copy(alpha = 0.4f)
+                    )
             ) {
-                Text(
-                    text = stringResource(R.string.register),
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            brush = if (isEnabled) {
+                                Brush.horizontalGradient(
+                                    colors = listOf(Color(0xFF5390F5), Color(0xFF1B63E3))
+                                )
+                            } else {
+                                Brush.horizontalGradient(
+                                    colors = listOf(Color(0xFFCBD5E1), Color(0xFF94A3B8))
+                                )
+                            }
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "注册",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                }
             }
         }
     }
