@@ -140,7 +140,6 @@ internal fun LoginScreen(
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(50.dp)
                     )
                     if (username.isNotEmpty()) {
                         IconButton(
@@ -188,7 +187,6 @@ internal fun LoginScreen(
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(50.dp)
                     )
                     IconButton(
                         onClick = { isPasswordShow = !isPasswordShow },

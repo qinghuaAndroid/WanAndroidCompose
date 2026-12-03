@@ -133,7 +133,6 @@ internal fun RegisterScreen(
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp)
                 )
                 if (username.isNotEmpty()) {
                     IconButton(
@@ -181,7 +180,6 @@ internal fun RegisterScreen(
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp)
                 )
                 IconButton(
                     onClick = { isPasswordShow = !isPasswordShow },
@@ -223,7 +221,6 @@ internal fun RegisterScreen(
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp)
                 )
                 IconButton(
                     onClick = { isRePasswordShow = !isRePasswordShow },

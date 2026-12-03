@@ -1,12 +1,16 @@
 package com.wan.android.ui.setting
 
 import android.annotation.SuppressLint
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.afollestad.materialdialogs.MaterialDialog
 import com.afollestad.materialdialogs.color.ColorPalette
@@ -18,6 +22,11 @@ import com.wan.core.ext.appViewModels
 import com.wan.core.utils.SettingUtil
 import com.wan.core.utils.AutoDensityUtils
 import dagger.hilt.android.AndroidEntryPoint
+
+private enum class SettingDestination {
+    Main,
+    DevSettings,
+}
 
 /**
  * @author cy
@@ -35,18 +44,27 @@ class SettingActivity : ComponentActivity() {
         enableEdgeToEdge()
         settingViewModel.getCacheSize()
         setContent {
+            var currentDestination by remember { mutableStateOf(SettingDestination.Main) }
             val cacheValue = settingViewModel.cacheValue.collectAsStateWithLifecycle().value
+
             SettingScreenTheme {
-                SettingScreen(
-                    cacheValue = cacheValue,
-                    context = this,
-                    onClearCache = { settingViewModel.clearCache() },
-                    onChooseThemeColor = { setThemeColor() },
-                    onNavigateToDevSettings = {
-                        startActivity(Intent(this, DevSettingsActivity::class.java))
-                    },
-                    onNavigateUp = onBackPressedDispatcher::onBackPressed,
-                )
+                if (currentDestination == SettingDestination.DevSettings) {
+                    BackHandler {
+                        currentDestination = SettingDestination.Main
+                    }
+                    DevSettingsScreen(
+                        onNavigateUp = { currentDestination = SettingDestination.Main },
+                    )
+                } else {
+                    SettingScreen(
+                        cacheValue = cacheValue,
+                        context = this,
+                        onClearCache = { settingViewModel.clearCache() },
+                        onChooseThemeColor = { setThemeColor() },
+                        onNavigateToDevSettings = { currentDestination = SettingDestination.DevSettings },
+                        onNavigateUp = onBackPressedDispatcher::onBackPressed,
+                    )
+                }
             }
         }
     }

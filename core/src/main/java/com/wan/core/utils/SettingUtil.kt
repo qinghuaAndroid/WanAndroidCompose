@@ -11,45 +11,50 @@ import splitties.resources.color
  */
 object SettingUtil {
 
-    private val mmkv: MMKV
-        get() = MMKV.defaultMMKV()
+    private const val KEY_COLOR = "color"
+    private const val KEY_SWITCH_NIGHT_MODE = "switch_nightMode"
+    private const val KEY_SWITCH_WEAK_NETWORK = "switch_weak_network"
+    private const val KEY_WEAK_NETWORK_DELAY = "weak_network_delay"
+    private const val KEY_WEAK_NETWORK_FAILURE_RATE = "weak_network_failure_rate"
+
+    private val mmkv by lazy { MMKV.defaultMMKV() }
 
     // 主题颜色
     var color: Int
         get() {
             val defaultColor = appCtx.color(R.color.Blue)
-            val c = mmkv.decodeInt("color", defaultColor)
+            val c = mmkv.decodeInt(KEY_COLOR, defaultColor)
             return if ((c != 0) && (Color.alpha(c) != 255)) {
                 defaultColor
             } else c
         }
         set(value) {
-            mmkv.encode("color", value)
+            mmkv.encode(KEY_COLOR, value)
         }
 
     // 夜间模式
     var isNightMode: Boolean
-        get() = mmkv.decodeBool("switch_nightMode", false)
+        get() = mmkv.decodeBool(KEY_SWITCH_NIGHT_MODE, false)
         set(value) {
-            mmkv.encode("switch_nightMode", value)
+            mmkv.encode(KEY_SWITCH_NIGHT_MODE, value)
         }
 
     // 弱网模拟配置
     var isWeakNetworkEnabled: Boolean
-        get() = mmkv.decodeBool("switch_weak_network", false)
+        get() = mmkv.decodeBool(KEY_SWITCH_WEAK_NETWORK, false)
         set(value) {
-            mmkv.encode("switch_weak_network", value)
+            mmkv.encode(KEY_SWITCH_WEAK_NETWORK, value)
         }
 
     var weakNetworkDelay: Long
-        get() = mmkv.decodeLong("weak_network_delay", 2000L)
+        get() = mmkv.decodeLong(KEY_WEAK_NETWORK_DELAY, 2000L)
         set(value) {
-            mmkv.encode("weak_network_delay", value)
+            mmkv.encode(KEY_WEAK_NETWORK_DELAY, value)
         }
 
     var weakNetworkFailureRate: Float
-        get() = mmkv.decodeFloat("weak_network_failure_rate", 0.0f)
+        get() = mmkv.decodeFloat(KEY_WEAK_NETWORK_FAILURE_RATE, 0.0f)
         set(value) {
-            mmkv.encode("weak_network_failure_rate", value)
+            mmkv.encode(KEY_WEAK_NETWORK_FAILURE_RATE, value)
         }
 }

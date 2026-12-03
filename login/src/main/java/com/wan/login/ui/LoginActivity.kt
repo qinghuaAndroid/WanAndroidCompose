@@ -1,12 +1,10 @@
 package com.wan.login.ui
 
 import android.os.Bundle
-import androidx.navigation.findNavController
-import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.ui.AppBarConfiguration
-import androidx.navigation.ui.navigateUp
-import androidx.navigation.ui.setupActionBarWithNavController
-import com.wan.core.base.BaseActivity
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.databinding.DataBindingUtil
+import com.wan.core.utils.AutoDensityUtils
 import com.wan.login.R
 import com.wan.login.databinding.ActivityLoginBinding
 import dagger.hilt.android.AndroidEntryPoint
@@ -17,32 +15,14 @@ import dagger.hilt.android.AndroidEntryPoint
  * @see <a href="https://mp.weixin.qq.com/s/kqjYN4LqzONkDAHI3rLRTQ">navigation</a>
  */
 @AndroidEntryPoint
-class LoginActivity : BaseActivity<ActivityLoginBinding>() {
+class LoginActivity : AppCompatActivity() {
 
-    private lateinit var appBarConfiguration: AppBarConfiguration
+    private lateinit var binding: ActivityLoginBinding
 
-    override fun getLayoutId(): Int = R.layout.activity_login
-
-    override fun initView() {
-        val fragment =
-            supportFragmentManager.findFragmentById(R.id.nav_host_fragment_activity_login)
-        val navController = (fragment as NavHostFragment).navController
-        appBarConfiguration = AppBarConfiguration(setOf())
-        setupActionBarWithNavController(navController, appBarConfiguration)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        AutoDensityUtils.setCustomDensity(this, application)
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        binding = DataBindingUtil.setContentView(this, R.layout.activity_login)
     }
-
-    override fun loadData() {
-
-    }
-
-    override fun initData(savedInstanceState: Bundle?) {
-
-    }
-
-    override fun onSupportNavigateUp(): Boolean {
-        val navController = findNavController(R.id.nav_host_fragment_activity_login)
-        return navController.navigateUp(appBarConfiguration)
-                || super.onSupportNavigateUp()
-    }
-
 }
