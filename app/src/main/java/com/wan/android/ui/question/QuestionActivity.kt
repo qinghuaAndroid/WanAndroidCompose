@@ -1,14 +1,14 @@
 package  com.wan.android.ui.question
 
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import com.wan.android.ui.ArticleViewModel
-import com.wan.android.ui.browser.BrowserNormalActivity
 import com.wan.common.constant.Const
+import com.wan.core.router.RoutePath
+import com.wan.core.router.Router
 import com.wan.core.utils.AutoDensityUtils
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -26,10 +26,11 @@ class QuestionActivity : ComponentActivity() {
                 QuestionScreen(
                     articleViewModel = articleViewModel,
                     onOpenArticle = { article ->
-                        startActivity(Intent(this, BrowserNormalActivity::class.java).apply {
-                            putExtra(Const.WEB_TITLE, article.title)
-                            putExtra(Const.WEB_URL, article.link)
-                        })
+                        Router.with(this)
+                            .to(RoutePath.BROWSER)
+                            .withString(Const.WEB_TITLE, article.title)
+                            .withString(Const.WEB_URL, article.link)
+                            .navigation()
                     },
                     onNavigateUp = onBackPressedDispatcher::onBackPressed
                 )

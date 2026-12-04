@@ -1,6 +1,5 @@
 package com.wan.android.ui.system
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -16,8 +15,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wan.android.R
 import com.wan.android.bean.SystemListEntity
 import com.wan.android.constant.Const
-import com.wan.android.ui.system.act.SystemActivity
 import com.wan.core.ext.showToast
+import com.wan.core.router.RoutePath
+import com.wan.core.router.Router
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -69,11 +69,10 @@ class SystemListFragment : Fragment() {
     }
 
     private fun openCategory(child: SystemListEntity.ChildrenBean) {
-        startActivity(
-            Intent(requireContext(), SystemActivity::class.java).apply {
-                putExtra(Const.SYSTEM_ID, child.id)
-                putExtra(Const.SYSTEM_TITLE, child.name)
-            }
-        )
+        Router.with(requireContext())
+            .to(RoutePath.SYSTEM)
+            .withInt(Const.SYSTEM_ID, child.id)
+            .withString(Const.SYSTEM_TITLE, child.name)
+            .navigation()
     }
 }

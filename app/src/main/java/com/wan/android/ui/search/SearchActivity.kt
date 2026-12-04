@@ -1,20 +1,20 @@
 package  com.wan.android.ui.search
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.widget.ImageView
 import androidx.activity.viewModels
 import androidx.appcompat.widget.SearchView
-import  com.wan.android.R
-import  com.wan.android.bean.HotSearchEntity
-import  com.wan.android.constant.Const
-import  com.wan.android.databinding.ActivitySearchBinding
-import  com.wan.core.ext.collectOnLifecycle
-import  com.wan.core.ext.listener.queryTextListener
-import  com.wan.core.ext.showToast
-import  com.wan.core.mvvm.BaseVMActivity
-import com.wan.android.ui.search.list.SearchListActivity
+import com.wan.android.R
+import com.wan.android.bean.HotSearchEntity
+import com.wan.android.constant.Const
+import com.wan.android.databinding.ActivitySearchBinding
+import com.wan.core.ext.collectOnLifecycle
+import com.wan.core.ext.listener.queryTextListener
+import com.wan.core.ext.showToast
+import com.wan.core.mvvm.BaseVMActivity
+import com.wan.core.router.RoutePath
+import com.wan.core.router.Router
 import dagger.hilt.android.AndroidEntryPoint
 import splitties.views.onClick
 
@@ -44,9 +44,10 @@ class SearchActivity : BaseVMActivity<SearchViewModel, ActivitySearchBinding>() 
 
     private fun goToSearchList(key: String) {
         searchViewModel.saveSearchKey(key)
-        startActivity(Intent(this, SearchListActivity::class.java).apply {
-            putExtra(Const.SEARCH_KEY, key)
-        })
+        Router.with(this)
+            .to(RoutePath.SEARCH_LIST)
+            .withString(Const.SEARCH_KEY, key)
+            .navigation()
     }
 
     override fun loadData() {

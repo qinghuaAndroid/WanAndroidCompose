@@ -1,6 +1,5 @@
 package com.wan.android.ui.system.act
 
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -8,9 +7,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import com.wan.android.constant.Const
 import com.wan.android.ui.ArticleViewModel
-import com.wan.android.ui.browser.BrowserNormalActivity
-import com.wan.common.constant.Const as CommonConst
+import com.wan.core.router.RoutePath
+import com.wan.core.router.Router
 import com.wan.core.utils.AutoDensityUtils
+import com.wan.common.constant.Const as CommonConst
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -36,10 +36,11 @@ class SystemActivity : ComponentActivity() {
                     cid = cid,
                     title = systemTitle,
                     onOpenArticle = { article ->
-                        startActivity(Intent(this, BrowserNormalActivity::class.java).apply {
-                            putExtra(CommonConst.WEB_TITLE, article.title)
-                            putExtra(CommonConst.WEB_URL, article.link)
-                        })
+                        Router.with(this)
+                            .to(RoutePath.BROWSER)
+                            .withString(CommonConst.WEB_TITLE, article.title)
+                            .withString(CommonConst.WEB_URL, article.link)
+                            .navigation()
                     },
                     onNavigateUp = onBackPressedDispatcher::onBackPressed
                 )

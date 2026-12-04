@@ -1,6 +1,5 @@
 package com.wan.android.ui.home
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -13,8 +12,9 @@ import androidx.fragment.app.viewModels
 import com.wan.android.R
 import com.wan.android.bean.ArticleEntity
 import com.wan.android.ui.ArticleViewModel
-import com.wan.android.ui.browser.BrowserNormalActivity
 import com.wan.common.constant.Const
+import com.wan.core.router.RoutePath
+import com.wan.core.router.Router
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -52,11 +52,10 @@ class HomeFragment : Fragment() {
     }
 
     private fun openArticle(article: ArticleEntity.DatasBean) {
-        startActivity(
-            Intent(requireContext(), BrowserNormalActivity::class.java).apply {
-                putExtra(Const.WEB_TITLE, article.title)
-                putExtra(Const.WEB_URL, article.link)
-            }
-        )
+        Router.with(requireContext())
+            .to(RoutePath.BROWSER)
+            .withString(Const.WEB_TITLE, article.title)
+            .withString(Const.WEB_URL, article.link)
+            .navigation()
     }
 }

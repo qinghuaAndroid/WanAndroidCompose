@@ -2,16 +2,16 @@ package  com.wan.android.ui.splash
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
-import  com.wan.android.R
-import  com.wan.android.databinding.ActivitySplashBinding
-import  com.wan.core.base.BaseActivity
-import  com.wan.core.ext.showLongToast
-import com.wan.android.ui.main.MainActivity
+import com.wan.android.R
+import com.wan.android.databinding.ActivitySplashBinding
+import com.wan.core.base.BaseActivity
+import com.wan.core.ext.showLongToast
+import com.wan.core.router.RoutePath
+import com.wan.core.router.Router
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -59,7 +59,9 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>() {
     private fun enterMain() {
         lifecycleScope.launch {
             delay(2000.milliseconds)//delay函数是挂起，非阻塞的
-            startActivity(Intent(this@SplashActivity, MainActivity::class.java))
+            Router.with(this@SplashActivity)
+                .to(RoutePath.MAIN)
+                .navigation()
             finish()
         }
     }

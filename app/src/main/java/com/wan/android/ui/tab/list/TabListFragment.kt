@@ -1,6 +1,5 @@
 package com.wan.android.ui.tab.list
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -15,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -38,7 +36,8 @@ import com.wan.android.bean.ArticleEntity
 import com.wan.android.constant.Const
 import com.wan.android.ui.ArticleViewModel
 import com.wan.android.ui.article.ArticleCard
-import com.wan.android.ui.browser.BrowserNormalActivity
+import com.wan.core.router.RoutePath
+import com.wan.core.router.Router
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
@@ -68,6 +67,7 @@ class TabListFragment : Fragment() {
         }
     }
 }
+
 @Composable
 private fun TabListScreen(
     type: Int?,
@@ -156,12 +156,11 @@ private fun TabListScreen(
                 ArticleCard(
                     article = article,
                     onClick = {
-                        context.startActivity(
-                            Intent(context, BrowserNormalActivity::class.java).apply {
-                                putExtra(CommonConst.WEB_TITLE, article.title)
-                                putExtra(CommonConst.WEB_URL, article.link)
-                            }
-                        )
+                        Router.with(context)
+                            .to(RoutePath.BROWSER)
+                            .withString(CommonConst.WEB_TITLE, article.title)
+                            .withString(CommonConst.WEB_URL, article.link)
+                            .navigation()
                     }
                 )
             }

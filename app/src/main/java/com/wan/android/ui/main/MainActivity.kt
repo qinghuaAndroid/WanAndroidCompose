@@ -1,6 +1,5 @@
 package  com.wan.android.ui.main
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
@@ -17,31 +16,25 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
+import com.google.android.material.badge.BadgeDrawable
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.navigation.NavigationView
 import com.wan.android.R
 import com.wan.android.app.GlobalViewModel
 import com.wan.android.bean.CoinInfo
 import com.wan.android.databinding.ActivityMainBinding
 import com.wan.android.databinding.NavHeaderMainBinding
 import com.wan.android.ui.account.AccountViewModel
-import com.wan.android.ui.collect.CollectActivity
-import com.wan.android.ui.integral.IntegralActivity
-import com.wan.android.ui.github.GitHubProjectsActivity
-import com.wan.android.ui.question.QuestionActivity
-import com.wan.android.ui.search.SearchActivity
-import com.wan.android.ui.setting.SettingActivity
-import com.wan.android.ui.share.ShareListActivity
-import com.wan.common.auth.LoginState
+import com.wan.common.router.interceptor.LoginInterceptor
 import com.wan.core.ext.appViewModels
 import com.wan.core.ext.collectOnLifecycle
 import com.wan.core.ext.dp
 import com.wan.core.ext.getThemeColor
 import com.wan.core.ext.showToast
 import com.wan.core.mvvm.BaseVMActivity
+import com.wan.core.router.RoutePath
+import com.wan.core.router.Router
 import com.wan.core.utils.SettingUtil
-import com.wan.login.ui.LoginActivity
-import com.google.android.material.badge.BadgeDrawable
-import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.android.material.navigation.NavigationView
 import dagger.hilt.android.AndroidEntryPoint
 import splitties.views.backgroundColor
 import splitties.views.onClick
@@ -122,7 +115,9 @@ class MainActivity : BaseVMActivity<MainViewModel, ActivityMainBinding>() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.action_search -> {
-                startActivity(Intent(this, SearchActivity::class.java))
+                Router.with(this)
+                    .to(RoutePath.SEARCH)
+                    .navigation()
                 return true
             }
         }
@@ -137,7 +132,9 @@ class MainActivity : BaseVMActivity<MainViewModel, ActivityMainBinding>() {
         binding.navView.setNavigationItemSelectedListener(onDrawerNavigationItemSelectedListener)
         navHeaderMainBinding.tvUsername.onClick {
             if (accountViewModel.isLogin.not()) {
-                startActivity(Intent(this, LoginActivity::class.java))
+                Router.with(this)
+                    .to(RoutePath.LOGIN)
+                    .navigation()
             }
         }
     }
@@ -149,33 +146,35 @@ class MainActivity : BaseVMActivity<MainViewModel, ActivityMainBinding>() {
         NavigationView.OnNavigationItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_score -> {
-                    startActivity(
-                        Intent(
-                            this,
-                            if (LoginState.isLoggedIn()) IntegralActivity::class.java else LoginActivity::class.java
-                        )
-                    )
+                    Router.with(this)
+                        .to(RoutePath.INTEGRAL)
+                        .addInterceptor(LoginInterceptor())
+                        .navigation()
                 }
 
                 R.id.nav_collect -> {
-                    startActivity(
-                        Intent(
-                            this,
-                            if (LoginState.isLoggedIn()) CollectActivity::class.java else LoginActivity::class.java
-                        )
-                    )
+                    Router.with(this)
+                        .to(RoutePath.COLLECT)
+                        .addInterceptor(LoginInterceptor())
+                        .navigation()
                 }
 
                 R.id.nav_question -> {
-                    startActivity(Intent(this, QuestionActivity::class.java))
+                    Router.with(this)
+                        .to(RoutePath.QUESTION)
+                        .navigation()
                 }
 
                 R.id.nav_github_projects -> {
-                    startActivity(Intent(this, GitHubProjectsActivity::class.java))
+                    Router.with(this)
+                        .to(RoutePath.GITHUB)
+                        .navigation()
                 }
 
                 R.id.nav_setting -> {
-                    startActivity(Intent(this, SettingActivity::class.java))
+                    Router.with(this)
+                        .to(RoutePath.SETTING)
+                        .navigation()
                 }
 
                 R.id.nav_about_us -> {
@@ -195,7 +194,9 @@ class MainActivity : BaseVMActivity<MainViewModel, ActivityMainBinding>() {
                 }
 
                 R.id.nav_square -> {
-                    startActivity(Intent(this, ShareListActivity::class.java))
+                    Router.with(this)
+                        .to(RoutePath.SHARE_LIST)
+                        .navigation()
                 }
             }
             // drawer_layout.closeDrawer(GravityCompat.START)
