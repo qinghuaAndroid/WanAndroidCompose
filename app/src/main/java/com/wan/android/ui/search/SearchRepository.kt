@@ -1,10 +1,12 @@
-package  com.wan.android.ui.search
+package com.wan.android.ui.search
 
-import com.wan.core.mvvm.BaseRepository
-import com.wan.core.mvvm.Result
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import com.tencent.mmkv.MMKV
 import com.wan.android.bean.HotSearchEntity
 import com.wan.android.http.ApiService
-import com.tencent.mmkv.MMKV
+import com.wan.core.mvvm.BaseRepository
+import com.wan.core.mvvm.Result
 import javax.inject.Inject
 
 class SearchRepository @Inject constructor(private val apiService: ApiService) : BaseRepository() {
@@ -14,26 +16,31 @@ class SearchRepository @Inject constructor(private val apiService: ApiService) :
     }
 
     private val mmkv by lazy { MMKV.defaultMMKV() }
+    private val gson by lazy { Gson() }
 
-    fun queryAll(): Set<String> {
-        return mmkv.decodeStringSet(SEARCH_HISTORY_KEY, mutableSetOf()) ?: mutableSetOf()
-    }
-
-    fun saveSearchKey(key: String) {
-        val stringSet = mmkv.decodeStringSet(SEARCH_HISTORY_KEY, mutableSetOf())
-        if (stringSet == null || !stringSet.contains(key)) {
-            val newSet = stringSet ?: mutableSetOf()
-            newSet.add(key)
-            mmkv.encode(SEARCH_HISTORY_KEY, newSet)
+    fun queryAll(): List<String> {
+        val json = mmkv.decodeString(SEARCH_HISTORY_KEY)
+        if (json.isNullOrBlank()) return emptyList()
+        return try {
+            val type = object : TypeToken<List<String>>() {}.type
+            gson.fromJson(json, type) ?: emptyList()
+        } catch (_: Exception) {
+            emptyList()
         }
     }
 
+    fun saveSearchKey(key: String) {
+        if (key.isBlank()) return
+        val list = queryAll().toMutableList()
+        list.remove(key)
+        list.add(0, key)
+        mmkv.encode(SEARCH_HISTORY_KEY, gson.toJson(list))
+    }
+
     fun deleteByKey(key: String) {
-        mmkv.decodeStringSet(SEARCH_HISTORY_KEY, mutableSetOf())?.let { stringSet ->
-            if (stringSet.contains(key)) {
-                stringSet.remove(key)
-                mmkv.encode(SEARCH_HISTORY_KEY, stringSet)
-            }
+        val list = queryAll().toMutableList()
+        if (list.remove(key)) {
+            mmkv.encode(SEARCH_HISTORY_KEY, gson.toJson(list))
         }
     }
 
