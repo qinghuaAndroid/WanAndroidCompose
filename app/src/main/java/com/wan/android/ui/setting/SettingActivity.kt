@@ -18,6 +18,7 @@ import com.afollestad.materialdialogs.color.colorChooser
 import com.afollestad.materialdialogs.lifecycle.lifecycleOwner
 import com.wan.android.R
 import com.wan.android.app.GlobalViewModel
+import com.wan.android.ui.dev.DevSettingsScreen
 import com.wan.core.ext.appViewModels
 import com.wan.core.utils.SettingUtil
 import com.wan.core.utils.AutoDensityUtils

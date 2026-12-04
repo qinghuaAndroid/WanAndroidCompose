@@ -1,4 +1,4 @@
-package com.wan.android.ui.setting
+package com.wan.android.ui.dev
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wan.android.R
+import com.wan.android.ui.setting.SettingScreenTheme
 import com.wan.core.utils.SettingUtil
 import com.wan.core.R as CoreR
 
