@@ -87,43 +87,43 @@ class MainActivity : FragmentActivity(), OnApplyWindowInsetsListener {
         return WindowInsetsCompat.CONSUMED
     }
 
-    private fun onDrawerItemClick(itemId: Int) {
-        when (itemId) {
-            R.id.nav_score -> {
+    private fun onDrawerItemClick(action: MainDrawerAction) {
+        when (action) {
+            MainDrawerAction.Score -> {
                 Router.with(this)
                     .to(RoutePath.INTEGRAL)
                     .addInterceptor(LoginInterceptor())
                     .navigation()
             }
 
-            R.id.nav_collect -> {
+            MainDrawerAction.Collect -> {
                 Router.with(this)
                     .to(RoutePath.COLLECT)
                     .addInterceptor(LoginInterceptor())
                     .navigation()
             }
 
-            R.id.nav_question -> {
+            MainDrawerAction.Question -> {
                 Router.with(this)
                     .to(RoutePath.QUESTION)
                     .navigation()
             }
 
-            R.id.nav_github_projects -> {
+            MainDrawerAction.GitHubProjects -> {
                 Router.with(this)
                     .to(RoutePath.GITHUB)
                     .navigation()
             }
 
-            R.id.nav_setting -> {
+            MainDrawerAction.Settings -> {
                 Router.with(this)
                     .to(RoutePath.SETTING)
                     .navigation()
             }
 
-            R.id.nav_logout -> accountViewModel.logout()
+            MainDrawerAction.Logout -> accountViewModel.logout()
 
-            R.id.nav_night_mode -> {
+            MainDrawerAction.NightMode -> {
                 SettingUtil.isNightMode = !SettingUtil.isNightMode
                 androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
                     if (SettingUtil.isNightMode) {
@@ -136,11 +136,14 @@ class MainActivity : FragmentActivity(), OnApplyWindowInsetsListener {
                 recreate()
             }
 
-            R.id.nav_square -> {
+            MainDrawerAction.Square -> {
                 Router.with(this)
                     .to(RoutePath.SHARE_LIST)
                     .navigation()
             }
+
+            MainDrawerAction.Todo,
+            MainDrawerAction.About -> Unit
         }
     }
 

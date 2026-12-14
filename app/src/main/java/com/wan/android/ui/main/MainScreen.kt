@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -80,8 +79,21 @@ private data class MainTab(
     val badge: String? = null,
 )
 
+internal enum class MainDrawerAction {
+    Score,
+    Collect,
+    Question,
+    GitHubProjects,
+    Todo,
+    Square,
+    NightMode,
+    Settings,
+    About,
+    Logout,
+}
+
 private data class DrawerItem(
-    val id: Int,
+    val action: MainDrawerAction,
     val titleRes: Int,
     val iconRes: Int,
 )
@@ -95,16 +107,20 @@ private val mainTabs = listOf(
 )
 
 private val drawerItems = listOf(
-    DrawerItem(R.id.nav_score, R.string.nav_my_score, R.drawable.ic_score_white_24dp),
-    DrawerItem(R.id.nav_collect, R.string.nav_my_collect, R.drawable.ic_collect_white_24dp),
-    DrawerItem(R.id.nav_question, R.string.nav_question, R.drawable.ic_question_white_24dp),
-    DrawerItem(R.id.nav_github_projects, R.string.nav_github_projects, R.drawable.ic_code_white_24dp),
-    DrawerItem(R.id.nav_todo, R.string.nav_todo, R.drawable.ic_todo_white_24dp),
-    DrawerItem(R.id.nav_square, R.string.nav_square, R.drawable.ic_square_white_24dp),
-    DrawerItem(R.id.nav_night_mode, R.string.nav_night_mode, R.drawable.ic_night_white_24dp),
-    DrawerItem(R.id.nav_setting, R.string.nav_setting, R.drawable.ic_setting_white_24dp),
-    DrawerItem(R.id.nav_about_us, R.string.nav_about_us, R.drawable.ic_about_white_24dp),
-    DrawerItem(R.id.nav_logout, R.string.nav_logout, R.drawable.ic_logout_white_24dp),
+    DrawerItem(MainDrawerAction.Score, R.string.nav_my_score, R.drawable.ic_score_white_24dp),
+    DrawerItem(MainDrawerAction.Collect, R.string.nav_my_collect, R.drawable.ic_collect_white_24dp),
+    DrawerItem(MainDrawerAction.Question, R.string.nav_question, R.drawable.ic_question_white_24dp),
+    DrawerItem(
+        MainDrawerAction.GitHubProjects,
+        R.string.nav_github_projects,
+        R.drawable.ic_code_white_24dp,
+    ),
+    DrawerItem(MainDrawerAction.Todo, R.string.nav_todo, R.drawable.ic_todo_white_24dp),
+    DrawerItem(MainDrawerAction.Square, R.string.nav_square, R.drawable.ic_square_white_24dp),
+    DrawerItem(MainDrawerAction.NightMode, R.string.nav_night_mode, R.drawable.ic_night_white_24dp),
+    DrawerItem(MainDrawerAction.Settings, R.string.nav_setting, R.drawable.ic_setting_white_24dp),
+    DrawerItem(MainDrawerAction.About, R.string.nav_about_us, R.drawable.ic_about_white_24dp),
+    DrawerItem(MainDrawerAction.Logout, R.string.nav_logout, R.drawable.ic_logout_white_24dp),
 )
 
 @Composable
@@ -115,7 +131,7 @@ internal fun MainScreen(
     userInfo: CoinInfo?,
     isLoading: Boolean,
     onSearch: () -> Unit,
-    onDrawerItemClick: (Int) -> Unit,
+    onDrawerItemClick: (MainDrawerAction) -> Unit,
     onLogin: () -> Unit,
 ) {
     val backgroundColor = colorResource(CommonR.color.viewBackground)
@@ -148,7 +164,6 @@ internal fun MainScreen(
             initialValue = androidx.compose.material3.DrawerValue.Closed
         )
         val scope = rememberCoroutineScope()
-        val context = androidx.compose.ui.platform.LocalContext.current
         var navController by remember { mutableStateOf<NavController?>(null) }
         var selectedDestination by remember { mutableIntStateOf(R.id.navigation_home) }
         var title by remember { mutableStateOf("") }
@@ -161,8 +176,7 @@ internal fun MainScreen(
                 val destinationListener =
                     NavController.OnDestinationChangedListener { _, destination, _ ->
                         selectedDestination = destination.topLevelId()
-                        title = destination.label?.toString()
-                            ?: context.getString(R.string.tab_1)
+                        title = destination.label?.toString().orEmpty()
                     }
                 controller.addOnDestinationChangedListener(destinationListener)
                 onDispose {
@@ -203,10 +217,10 @@ internal fun MainScreen(
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
                         items(drawerItems.size) { index ->
                             val item = drawerItems[index]
-                            if (item.id != R.id.nav_logout || userInfo != null) {
+                            if (item.action != MainDrawerAction.Logout || userInfo != null) {
                                 DrawerMenuItem(item) {
                                     scope.launch { drawerState.close() }
-                                    onDrawerItemClick(item.id)
+                                    onDrawerItemClick(item.action)
                                 }
                             }
                         }
