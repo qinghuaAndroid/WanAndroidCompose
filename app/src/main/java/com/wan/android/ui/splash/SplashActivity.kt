@@ -1,17 +1,18 @@
-package  com.wan.android.ui.splash
+package com.wan.android.ui.splash
 
 import android.Manifest
 import android.annotation.SuppressLint
 import android.os.Build
 import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
-import com.wan.android.R
-import com.wan.android.databinding.ActivitySplashBinding
-import com.wan.core.base.BaseActivity
 import com.wan.core.ext.showLongToast
 import com.wan.core.router.RoutePath
 import com.wan.core.router.Router
+import com.wan.core.utils.AutoDensityUtils
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -21,11 +22,21 @@ import kotlin.time.Duration.Companion.milliseconds
  * Create at 2020/4/2.
  */
 @SuppressLint("CustomSplashScreen")
-class SplashActivity : BaseActivity<ActivitySplashBinding>() {
+class SplashActivity : ComponentActivity() {
 
-    override fun getLayoutId(): Int = R.layout.activity_splash
+    override fun onCreate(savedInstanceState: Bundle?) {
+        AutoDensityUtils.setCustomDensity(this, application)
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            SplashScreenTheme {
+                SplashScreen()
+            }
+        }
+        initData(savedInstanceState)
+    }
 
-    override fun initData(savedInstanceState: Bundle?) {
+    private fun initData(savedInstanceState: Bundle?) {
         val launcher =
             registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
                 if (permissions.values.none { !it }) {
@@ -58,19 +69,11 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>() {
 
     private fun enterMain() {
         lifecycleScope.launch {
-            delay(2000.milliseconds)//delay函数是挂起，非阻塞的
+            delay(2000.milliseconds)
             Router.with(this@SplashActivity)
                 .to(RoutePath.MAIN)
                 .navigation()
             finish()
         }
-    }
-
-    override fun initView() {
-
-    }
-
-    override fun loadData() {
-
     }
 }
