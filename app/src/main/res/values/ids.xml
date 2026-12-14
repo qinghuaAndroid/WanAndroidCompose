@@ -3,4 +3,5 @@
     <item name="home_compose_view" type="id" />
     <item name="navigation_compose_view" type="id" />
     <item name="system_list_compose_view" type="id" />
+    <item name="nav_host_fragment_activity_main" type="id" />
 </resources>
