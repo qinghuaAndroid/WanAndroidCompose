@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.graphics.Color
 import com.afollestad.materialdialogs.MaterialDialog
 import com.afollestad.materialdialogs.color.ColorPalette
 import com.afollestad.materialdialogs.color.colorChooser
@@ -20,9 +21,11 @@ import com.wan.android.R
 import com.wan.android.app.GlobalViewModel
 import com.wan.android.ui.dev.DevSettingsScreen
 import com.wan.core.ext.appViewModels
+import com.wan.core.ext.getThemeColor
 import com.wan.core.utils.SettingUtil
 import com.wan.core.utils.AutoDensityUtils
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.map
 
 private enum class SettingDestination {
     Main,
@@ -47,8 +50,11 @@ class SettingActivity : ComponentActivity() {
         setContent {
             var currentDestination by remember { mutableStateOf(SettingDestination.Main) }
             val cacheValue = settingViewModel.cacheValue.collectAsStateWithLifecycle().value
+            val themeColor = remember {
+                globalViewModel.themeColor.map { getThemeColor() }
+            }.collectAsStateWithLifecycle(initialValue = getThemeColor()).value
 
-            SettingScreenTheme {
+            SettingScreenTheme(themeColor = Color(themeColor)) {
                 if (currentDestination == SettingDestination.DevSettings) {
                     BackHandler {
                         currentDestination = SettingDestination.Main
